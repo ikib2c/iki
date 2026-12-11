@@ -6,8 +6,8 @@ window.CONFIG_PUBLICADA = {
   "tienda": {
     "nombre": "IKI",
     "logo": "logo_120.png",
-    "whatsappPedidos": "573156371501",
-    "whatsappAtencion": "",
+    "whatsappPedidos": "573504379692",
+    "whatsappAtencion": "573504379692",
     "razonSocial": "",
     "nit": "",
     "direccion": "",
