@@ -1186,7 +1186,7 @@ Esta sección documenta **lo que está publicado hoy** en
 - **Precios y orden:** juguetes y escolar toman el **Precio 2 de POSGold**
   y agregan **50% de comisión IKI**, con redondeo solamente al peso más
   cercano (`redondeo: 0`) y sin recargo estacional. El catálogo se ordena
-  por defecto de **menor a mayor precio**.
+  por defecto de **mayor a menor precio**.
 
 ### 20.5 Páginas y estructura del index
 

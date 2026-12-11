@@ -169,8 +169,9 @@ temporada → **3)** margen de categoría → **4)** margen global.
 - **Redondeo configurable**: actualmente 0 (peso más cercano). El panel
   conserva las opciones 50 / 100 / 500 / 1.000 con semántica de techo si se
   vuelve a activar un redondeo comercial.
-- **Orden del catálogo**: por defecto, de **menor a mayor precio** (la más
-  barata primero, empates por orden original).
+- **Orden del catálogo**: por defecto, de **mayor a menor precio** (el más
+  costoso primero, empates por orden original). Desde el selector también se
+  puede volver a menor precio, recomendados o categoría.
 - Márgenes por categoría: las 8 de Majestic al **60%**, joyas 70%,
   juguetes/escolar 50%, regalos 30%, bebé 25%, urbana 20%, global 25%.
   Las líneas distintas de `l3` están ocultas actualmente.
@@ -303,7 +304,7 @@ del código + E2E en navegador contra la tienda en vivo):
 | Panel admin (`qa_admin_e2e.js`) | 52/52: las 3 vías de acceso + login/clave nueva, todos los campos y funciones del panel |
 | **Aterrizaje y matemática (`qa_aterrizaje_precios.js`)** | **51/51: los 20 favoritos + 1.º y último de los 5 carruseles + 6 del héroe + buscador + `?art=` aterrizan en SU tarjeta con panel abierto; los 99 precios exactos contra el catálogo; carrito/líneas/totales/mensaje WhatsApp/hoja de pedido** |
 | Subnav + Pixel | 9/9: degradado y snap de categorías, funnel completo del pixel con valores exactos (Purchase $323.200 verificado) |
-| Orden + redondeo | 5/5: catálogo menor→mayor global, los 99 precios terminados en .000, techo a $1.000 |
+| Orden + precios POSGold | Catálogo mayor→menor global; 1.764/1.764 productos con Precio 2 +50% y redondeo al peso más cercano |
 | Buscador | Cobertura 100%: 99/99 nombre exacto, 15/15 sin tildes/ñ, 21/21 dos palabras, IKI-XXXX y SKU |
 | **Producción (`qa_smoke_produccion.js`)** | **31/31 checks de lectura contra la tienda publicada: home/SEO (título, og:, canonical, schema.org), catálogo (≥2.000, visibles según config, héroe/favoritos vivos, códigos y precios), muestra de 20 imágenes, config sin secretos, legal, robots/sitemap, 12 activos y deploy de Pages** |
 
