@@ -1152,20 +1152,13 @@ Esta sección documenta **lo que está publicado hoy** en
 
 ### 20.4 Catálogo y categorías
 
-- **Categorías de tienda actuales (línea de moda, clasificadas por nombre
-  en el sync — la "categoría" del proveedor venía sucia):** Pijamas de
-  pareja (7) · Conjuntos y blusas (16) · Pantalones y capris (16) · Shorts
-  y bermudas (15) · Ropa interior y juanitas (13) · Enterizos y batolas
-  (7) · Niños y niñas (8) · Navidad y Halloween (17). **99 productos
-  visibles.**
-- **Pijamas de familia:** el proveedor las publica a $3 (placeholder) pero
-  la tarjeta trae el precio real por prenda; el sync las expande en un
-  producto por prenda (dama, dama plus, caballero, 2XL y niño con tallas
-  2/4–14/16), con estampados de familia como chips (Grinch, Simpsons,
-  Stitch, Avengers, Mickey…) y respetando las opciones deshabilitadas de
-  cada tarjeta.
+- **Categorías de tienda actuales (línea de juguetería):** Juguetes
+  (1.657) y Escolar (49). **1.706 productos visibles.**
+- **Juguetería y escolar:** el sync descarga y cura el catálogo público de
+  Juguetería Taiwan, conserva imágenes rehospedadas, códigos estables y
+  precios con el margen configurado para cada categoría.
 - **Categorías históricas** (vuelven a aparecer solas al reactivar sus
-  líneas): joyas, juguetes, escolar, bebé, regalos, ropa urbana y moda.
+  líneas): joyas, bebé, regalos, ropa urbana y las ocho categorías de moda.
 - **5 líneas de inventario sincronizadas** (códigos internos `l1`–`l5`,
   una sola marca ante el cliente):
   - `l1` Joyas — Gava Joyería (gavajoyeria.com, Shopify)
@@ -1173,8 +1166,8 @@ Esta sección documenta **lo que está publicado hoy** en
   - `l3` Juguetes y escolar — Juguetería Taiwan (catalogo.js público)
   - `l4` Bebé y regalos — Solobabys (solobabys.com, Shopify)
   - `l5` Ropa urbana — Open Mind (tiendasopenmind.com, Shopify)
-- **Estado vigente (octubre de 2026):** solo la línea `l2` está visible;
-  `l1`, `l3`, `l4` y `l5` ocultas desde el panel. Ocultar una línea
+- **Estado vigente (diciembre de 2026):** solo la línea `l3` está visible;
+  `l1`, `l2`, `l4` y `l5` ocultas desde el panel. Ocultar una línea
   arrastra TODO lo suyo (categorías, burbujas, chips, carruseles, héroe,
   buscador y footer) con la misma lógica de visibilidad.
 - **Variantes por producto:** tallas y colores/estampados como chips
@@ -1202,10 +1195,10 @@ Esta sección documenta **lo que está publicado hoy** en
    sugerencias, favoritos, carrito y menú móvil · subnavegación por
    categorías (con degradado de continuidad y scroll que para entre
    categorías cuando desborda).
-2. Héroe de temporada (solo escritorio, hasta 6 productos): "Halloween y
-   Navidad ya llegaron — pijamas y outfits para toda la familia", con 2
-   artículos de Halloween y 4 de Navidad; se cura desde el panel
-   (heroIds) y se publica con la configuración.
+2. Héroe de juguetería (solo escritorio, hasta 6 productos): "Un mundo de
+   juguetes te espera — juguetes, artículos didácticos y escolares para
+   todas las edades"; se cura desde el panel (heroIds) y se publica con la
+   configuración.
 3. Burbujas de categoría con foto y precio "desde".
 4. Carruseles: "Los favoritos de IKI" + fila por categoría (autoplay que
    respeta `prefers-reduced-motion`).

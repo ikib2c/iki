@@ -2,7 +2,7 @@
 // (botón "Publicar para TODOS"). Se aplica a TODOS los visitantes de
 // https://ikib2c.github.io/iki/ - nadie necesita editar este archivo a mano.
 window.CONFIG_PUBLICADA = {
-    "version":  179336826857727234,
+    "version":  180000000000000000,
     "tienda":  {
                    "nombre":  "IKI",
                    "logo":  "logo_120.png",
@@ -16,15 +16,15 @@ window.CONFIG_PUBLICADA = {
                    "tiktok":  "",
                    "pixelMeta":  "516381950837357",
                    "ga4":  "G-B331HZC1JK",
-                   "heroIds":  "m101,m86,m59,m80,m81,m82",
-                   "favoritos":  "m101,m86,m59,m80,m81,m84,m03,m06,m08,m11,m15,m16,m18,m21,m23,m29,m44,m47,m61,m66",
+                   "heroIds":  "t409,t468,t673,t1162,t1156,s39",
+                   "favoritos":  "t409,t408,t410,t412,t420,t468,t283,t203,t217,t309,t673,t579,t480,t503,t555,t643,t606,t490,s39,s40",
                    "pagoContraEntrega":  true,
                    "vaciarCarrito":  true,
                    "categoriasOcultas":  "",
                    "productosOcultos":  "",
                    "seccionesOcultas":  "",
                    "carruselesOcultos":  "",
-                   "catalogosOcultos":  "l1,l3,l4,l5"
+                   "catalogosOcultos":  "l1,l2,l4,l5"
                },
     "precios":  {
                     "margenGlobal":  0.25,

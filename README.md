@@ -207,20 +207,20 @@ lightbox y enlaces de Tienda del footer. Ocultar un catálogo en el panel
 arrastra todo lo suyo; el filtro activo vuelve a "Todo" si su categoría
 murió.
 
-**Estado actual (octubre 2026)**: solo la línea `l2` (Sublimados Majestic)
-está visible — `l1/l3/l4/l5` ocultas desde el panel. Para volver a mostrar
-todo: panel → Catálogos de inventario → marcar las líneas → "Publicar para
-TODOS".
+**Estado actual (diciembre 2026)**: solo la línea `l3` (Juguetería Taiwan)
+está visible, con las categorías Juguetes y Escolar — `l1/l2/l4/l5` ocultas
+desde el panel. Para volver a mostrar todo: panel → Catálogos de inventario →
+marcar las líneas → "Publicar para TODOS".
 
 ---
 
 ## 6. Héroe y favoritos
 
-- **Héroe de temporada** (solo escritorio, 6 productos): 1 Halloween +
-  5 Navidad, con texto "Halloween y Navidad ya llegaron / Pijamas y outfits
-  para toda la familia". Se cura desde el panel (heroIds) y se publica.
-  En pantallas pequeñas el héroe está oculto y sus fotos son lazy (cero
-  descargas regaladas).
+- **Héroe de juguetería** (solo escritorio, 6 productos): una selección de
+  juguetes y artículos escolares, con texto "Un mundo de juguetes te espera /
+  Juguetes, artículos didácticos y escolares para todas las edades". Se cura
+  desde el panel (heroIds) y se publica. En pantallas pequeñas el héroe está
+  oculto y sus fotos son lazy (cero descargas regaladas).
 - **Vigencia de la curación (30-oct-2026)**: los syncs eliminan del catálogo
   lo retirado por el proveedor; si héroe/favoritos curan un producto caído,
   los checks 2.7/2.8 del smoke L4 lo marcan y abren el issue `qa-smoke`.
@@ -230,7 +230,7 @@ TODOS".
   sustituyéndolo por `m101` (Pijama Navidad Familiar) — 31/31 verificado.
 - **Header**: junto al logo va el eslogan ("Todo lo que te hace feliz, en un
   solo lugar") como tagline de escritorio; en móvil se oculta (el logo basta).
-- **Favoritos del carrusel**: 20 prendas con Halloween y Navidad al frente.
+- **Favoritos del carrusel**: 20 productos de juguetería y escolar.
 - Los IDs son estables: la curación sobrevive a los syncs.
 
 ---
@@ -324,5 +324,5 @@ severidades y calendario).
 | Previsualizar sin publicar | Panel → "Guardar en MI computador" (solo este navegador) |
 | Configurar un navegador nuevo del panel | `python generar_enlace_config.py` → abrir el enlace una vez |
 | Refrescar el catálogo ya | Pestana Actions → "Sincronizar catalogos" → Run workflow |
-| Volver a mostrar todas las líneas | Panel → Catálogos de inventario → marcar l1/l3/l4/l5 → Publicar |
+| Volver a mostrar todas las líneas | Panel → Catálogos de inventario → marcar l1/l2/l4/l5 → Publicar |
 | Respaldar la configuración sin GitHub | Panel → "Copiar configuración (respaldo)" |
