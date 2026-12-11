@@ -130,7 +130,7 @@ const toasts = async (page) => page.evaluate(() => window.__toasts || []);
     // B5: restaurar
     await page.evaluate(() => restaurarPanelAdmin());
     const despues = await page.evaluate(() => ({ ls: localStorage.getItem("iki-tienda-v1"), nombre: TIENDA.nombre, wa: TIENDA.whatsappPedidos }));
-    check("B5 restaurar: limpia localStorage y vuelve a lo publicado", despues.ls === null && despues.nombre === "IKI" && despues.wa === "573156371501", despues);
+    check("B5 restaurar: limpia localStorage y vuelve a lo publicado", despues.ls === null && despues.nombre === "IKI" && despues.wa === "573504379692", despues);
     // B6: preview de ganancias
     const preview = await page.evaluate(() => { document.getElementById("adminMargen").value = "25"; document.getElementById("adminMultiplicador").value = "1"; document.getElementById("adminRedondeo").value = "100"; pintarPreviewAdmin(); return document.getElementById("adminPreview").textContent; });
     check("B6 preview: costo $10.000 con 25% -> $12.500", /\$12\.500/.test(preview), preview);

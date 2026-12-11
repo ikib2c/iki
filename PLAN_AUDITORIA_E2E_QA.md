@@ -154,7 +154,7 @@ node qa_smoke_produccion.js     # 31 checks, escribe smoke_resultado.txt
 Reglas: nunca publicar a producción desde QA salvo el grupo G de
 `qa_admin_e2e.js` (publica contenido idéntico con versión creciente, en
 ventana controlada); nunca comprar real en pruebas; el WhatsApp de pedidos
-real (573156371501 / Nequi 315 637 1501) solo se valida leyendo el enlace
+real (573504379692 / Nequi 350 437 9692) solo se valida leyendo el enlace
 generado, no enviándolo.
 
 ---

@@ -1112,7 +1112,7 @@ Esta sección documenta **lo que está publicado hoy** en
 | Archivo / carpeta            | Rol |
 |------------------------------|-----|
 | `index.html`                 | Tienda completa en un archivo (HTML + CSS + JS sin dependencias salvo Google Fonts) |
-| `catalogo.js`                | Catálogo activo (2.089 productos); lo genera el cron y no se edita a mano |
+| `catalogo.js`                | Catálogo activo (2.440 productos; 1.764 de juguetería/escolar sincronizados y 1.715 visibles); lo genera el cron y no se edita a mano |
 | `data/configuracion.js`      | Configuración publicada desde el panel ("Publicar para TODOS"); la mantiene el propio panel vía API de GitHub |
 | `legal.html`                 | Página legal propia: 8 políticas con anclas, índice y datos del negocio desde la configuración publicada |
 | `scripts/sync_catalogos.py`  | Descarga los 5 proveedores, normaliza, cura, clasifica y escribe `catalogo.js` y los 5 Excel |
@@ -1152,11 +1152,12 @@ Esta sección documenta **lo que está publicado hoy** en
 
 ### 20.4 Catálogo y categorías
 
-- **Categorías de tienda actuales (línea de juguetería):** Juguetes
-  (1.657) y Escolar (49). **1.706 productos visibles.**
-- **Juguetería y escolar:** el sync descarga y cura el catálogo público de
-  Juguetería Taiwan, conserva imágenes rehospedadas, códigos estables y
-  precios con el margen configurado para cada categoría.
+- **Categoría de tienda actual:** Juguetes con **1.715 productos visibles**.
+  Escolar tiene 49 productos sincronizados, pero está oculta desde el panel.
+- **Juguetería y escolar:** el sync replica el inventario elegible que
+  Juguetería Taiwan concilia con POSGold (activo, existencias, foto, costo
+  y rentabilidad), conserva imágenes rehospedadas y códigos estables por
+  SKU, y aplica el Precio 2 más la comisión de IKI.
 - **Categorías históricas** (vuelven a aparecer solas al reactivar sus
   líneas): joyas, bebé, regalos, ropa urbana y las ocho categorías de moda.
 - **5 líneas de inventario sincronizadas** (códigos internos `l1`–`l5`,
@@ -1166,25 +1167,26 @@ Esta sección documenta **lo que está publicado hoy** en
   - `l3` Juguetes y escolar — Juguetería Taiwan (catalogo.js público)
   - `l4` Bebé y regalos — Solobabys (solobabys.com, Shopify)
   - `l5` Ropa urbana — Open Mind (tiendasopenmind.com, Shopify)
-- **Estado vigente (diciembre de 2026):** solo la línea `l3` está visible;
-  `l1`, `l2`, `l4` y `l5` ocultas desde el panel. Ocultar una línea
-  arrastra TODO lo suyo (categorías, burbujas, chips, carruseles, héroe,
-  buscador y footer) con la misma lógica de visibilidad.
+- **Estado vigente (diciembre de 2026):** solo la línea `l3` está habilitada
+  y dentro de ella solo Juguetes está visible; Escolar está oculta desde el
+  panel, igual que `l1`, `l2`, `l4` y `l5`. Ocultar una línea o categoría
+  arrastra TODO lo suyo (burbujas, chips, carruseles, héroe, buscador y
+  footer) con la misma lógica de visibilidad.
 - **Variantes por producto:** tallas y colores/estampados como chips
   preseleccionados en la ficha; viajan en el mensaje de WhatsApp.
 - **Galerías:** fotos adicionales por producto (lightbox con miniaturas y
   cadena de respaldo foto→galería→placeholder de categoría).
 - **IDs y Códigos permanentes:** cada producto conserva su `id` interno y
-  su Cat `IKI-XXXX` entre sincronizaciones (clave de nombre tolerante a
-  correcciones de typos); los enlaces `?art=IKI-XXXX` de pedidos viejos
-  nunca se rompen y los números retirados quedan quemados.
+  su Cat `IKI-XXXX` entre sincronizaciones (SKU primero; nombre solo como
+  respaldo cuando no existe SKU); los enlaces `?art=IKI-XXXX` de pedidos
+  viejos nunca se rompen y los números retirados quedan quemados.
 - **Sincronización:** GitHub Actions cada 6 horas regenera `catalogo.js`,
   los Excel y las miniaturas rehospedadas en `img/p/`; GitHub Pages
   publica el resultado solo.
-- **Precios y orden:** todos los precios llevan **redondeo comercial
-  hacia arriba** al múltiplo de $1.000 (tope publicado desde el panel:
-  $54.400→$55.000, $161.600→$162.000; jamás colas tipo $2.400/$2.600) y
-  el catálogo se ordena por defecto de **menor a mayor precio**.
+- **Precios y orden:** juguetes y escolar toman el **Precio 2 de POSGold**
+  y agregan **50% de comisión IKI**, con redondeo solamente al peso más
+  cercano (`redondeo: 0`) y sin recargo estacional. El catálogo se ordena
+  por defecto de **menor a mayor precio**.
 
 ### 20.5 Páginas y estructura del index
 
@@ -1196,8 +1198,8 @@ Esta sección documenta **lo que está publicado hoy** en
    categorías (con degradado de continuidad y scroll que para entre
    categorías cuando desborda).
 2. Héroe de juguetería (solo escritorio, hasta 6 productos): "Un mundo de
-   juguetes te espera — juguetes, artículos didácticos y escolares para
-   todas las edades"; se cura desde el panel (heroIds) y se publica con la
+   juguetes te espera — juguetes y artículos didácticos para todas las
+   edades"; se cura desde el panel (heroIds) y se publica con la
    configuración.
 3. Burbujas de categoría con foto y precio "desde".
 4. Carruseles: "Los favoritos de IKI" + fila por categoría (autoplay que
@@ -1217,7 +1219,7 @@ Esta sección documenta **lo que está publicado hoy** en
 - Agregar un producto abre el formulario con fases progresivas:
   1) pedido editable con sugeridos por ticket · 2) datos ·
   3) entrega (departamento, ciudad, dirección; barrio opcional) ·
-  4) pago: contra entrega o Nequi 315 637 1501 · 5) notas.
+  4) pago: contra entrega o Nequi 350 437 9692 · 5) notas.
 - Validación en vivo por campo, botón que guía el siguiente paso y mensaje
   de WhatsApp con productos, variantes, subtotal y datos del cliente.
 - **Dopamina de la compra**: al agregar, la foto de la tarjeta vuela al

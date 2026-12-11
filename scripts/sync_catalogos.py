@@ -159,7 +159,7 @@ def descargar_taiwan():
                   "src=src.replace('const CATALOGO_BASE','globalThis.CATALOGO_BASE');"
                   "eval(src);"
                   "process.stdout.write(JSON.stringify(globalThis.CATALOGO_BASE||[]));") % tmp
-        r = subprocess.run(["node", "-e", codigo], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["node", "-e", codigo], capture_output=True, text=True, encoding="utf-8", timeout=120)
         return json.loads(r.stdout or "[]")
     except Exception as e:
         print("  ! taiwan:", str(e)[:120])
@@ -459,31 +459,38 @@ ETIQ_TW = {"jugueteria": "Juguetería", "juego-de-mesa": "Juego de mesa", "burbu
            "colecciones": "Colecciones", "armatodo": "Armatodo", "escolar": "Escolar",
            "peluches": "Peluches", "hogar": "Hogar", "bebe": "Bebé"}
 
-def curar_taiwan(base, categorias, lo, hi, n=None):
-    """Seleccion alternada entre categorias con dedupe de nombres parecidos."""
+def curar_taiwan(base, categorias, lo=1, hi=None, n=None):
+    """Replica el inventario elegible de Taiwan sin filtros comerciales extra.
+
+    Taiwan ya concilia POSGold (activo, existencias, foto, costo y rentabilidad).
+    Se deduplica por SKU/id de origen, no por nombre: dos referencias distintas
+    pueden compartir nombre y ambas deben llegar a IKI.
+    """
     por_cat = {c: [] for c in categorias}
     for p in base:
         if p.get("category") not in por_cat:
             continue
         precio = p.get("price") or 0
-        if not (lo <= precio <= hi):
+        if (lo is not None and precio < lo) or (hi is not None and precio > hi):
             continue
         nombre = re.sub(r"\s+", " ", p.get("name") or "").strip()
         if not nombre or not p.get("image"):
             continue
         por_cat[p["category"]].append({"nombre": titulo(nombre), "precio": precio, "imgs": [p["image"]],
-                                        "sku": (str(p.get("sku") or "").strip() or None)})
+                                        "sku": (str(p.get("sku") or "").strip() or None),
+                                        "fuenteId": p.get("id") or ""})
     sel, vistos = [], set()
     for c, lst in por_cat.items():
         for x in lst:
-            if x["nombre"].lower() in vistos:
+            clave = str(x.get("sku") or x.get("fuenteId") or x["nombre"]).strip().lower()
+            if clave in vistos:
                 continue
-            vistos.add(x["nombre"].lower())
+            vistos.add(clave)
             sel.append(x)
     sel.sort(key=lambda x: x["precio"])
     for x in sel:
         x["var"] = None
-    return sel
+    return sel[:n] if n else sel
 
 def curar_solobabys(prods, h2c):
     """Bebé: 12 (5k-160k, 2 por tipo) y Regalos: 4 combos disponibles."""
@@ -566,11 +573,11 @@ def norm_clave(nombre):
 
 def escribir_catalogo_js(secciones):
     """secciones: [(prefijo, categoria, proveedor, [productos])] -> catalogo.js con ids ESTABLES.
-    Los ids se reutilizan del catalogo.js anterior (clave: prefijo + nombre
-    normalizado en minusculas), asi el heroe, los favoritos y los precios
-    fijos del admin no se rompen cuando cambian precios, el orden o se
-    corrigen typos del proveedor. Respeta la categoria POR PRODUCTO cuando
-    la curacion la trae (clasificacion de Majestic)."""
+    Los ids se reutilizan del catalogo.js anterior (primero prefijo + SKU;
+    si no hay SKU, prefijo + nombre normalizado), asi el heroe, los favoritos
+    y los precios fijos del admin no se rompen cuando cambian precios, el
+    orden, se corrigen typos o dos productos comparten nombre. Respeta la
+    categoria POR PRODUCTO cuando la curacion la trae (Majestic)."""
     # RESTAURACION: al corregirle el punto final del nombre, el Pantalon
     # Bolero Tanga perdio su id m30 y su Cat IKI-0030 (la clave de nombre
     # dejo de coincidir). Se restauran para que los favoritos, los precios
@@ -583,32 +590,62 @@ def escribir_catalogo_js(secciones):
     QUEMADOS_ID = {("m", 87)}
     QUEMADOS_CID = {103}
     previos = {}
+    previos_sku = {}
     usados = {}
     previos_cid = {}
+    previos_cid_sku = {}
     usados_cid = set(QUEMADOS_CID)
     # numeros que ID_FIJOS devuelve a su dueno original: nadie mas puede
     # heredarlos por nombre desde el catalogo previo (el m30 vuelve al
     # Pantalon: la prenda que lo heredo por error debe soltarlo y recibir
     # numero fresco, pues no tiene historial propio)
-    FIJOS_NUM = set(ID_FIJOS.values())
+    FIJOS_NUM = {(pre, num) for (pre, _), num in ID_FIJOS.items()}
     FIJOS_CID_NUM = set(CID_FIJOS.values())
     # numeros restaurados y quemados jamas se reemiten
     for (pre, _), num in ID_FIJOS.items():
         usados.setdefault(pre, set()).add(num)
     for pre, num in QUEMADOS_ID:
         usados.setdefault(pre, set()).add(num)
-    try:
-        with open(os.path.join(RAIZ, "catalogo.js"), encoding="utf-8") as f:
-            texto_previo = f.read()
-            for mm in re.finditer(r'\{id:"([a-z]+)(\d+)",n:"((?:[^"\\]|\\.)*)"', texto_previo):
-                previos[(mm.group(1), norm_clave(mm.group(3)))] = int(mm.group(2))
-                usados.setdefault(mm.group(1), set()).add(int(mm.group(2)))
-            for mm in re.finditer(r'cid:"IKI-(\d+)"', texto_previo):
-                usados_cid.add(int(mm.group(1)))
-            for mm in re.finditer(r'\{id:"([a-z]+)\d+",n:"((?:[^"\\]|\\.)*)"[^}]*?cid:"IKI-(\d+)"', texto_previo):
-                previos_cid[(mm.group(1), norm_clave(mm.group(2)))] = int(mm.group(3))
-    except Exception:
-        pass
+    # Recuperacion opcional: tras una corrida local fallida se puede usar la
+    # ultima version confirmada en Git como referencia de ids, sin restaurar
+    # ni descartar el inventario nuevo (IKI_CATALOGO_PREVIO_GIT=HEAD).
+    texto_previo = ""
+    revision_previa = os.environ.get("IKI_CATALOGO_PREVIO_GIT", "")
+    if revision_previa:
+        try:
+            r = subprocess.run(["git", "show", revision_previa + ":catalogo.js"], cwd=RAIZ,
+                               capture_output=True, text=True, encoding="utf-8", timeout=30, check=True)
+            texto_previo = r.stdout
+        except Exception:
+            texto_previo = ""
+    if not texto_previo:
+        try:
+            with open(os.path.join(RAIZ, "catalogo.js"), encoding="utf-8") as f:
+                texto_previo = f.read()
+        except Exception:
+            texto_previo = ""
+    if texto_previo:
+        for mm in re.finditer(r'\{id:"([a-z]+)(\d+)",n:"((?:[^"\\]|\\.)*)"', texto_previo):
+            clave_previa = (mm.group(1), norm_clave(mm.group(3)))
+            if clave_previa not in previos:
+                previos[clave_previa] = int(mm.group(2))
+            usados.setdefault(mm.group(1), set()).add(int(mm.group(2)))
+        for mm in re.finditer(r'cid:"IKI-(\d+)"', texto_previo):
+            usados_cid.add(int(mm.group(1)))
+        for mm in re.finditer(r'\{id:"([a-z]+)\d+",n:"((?:[^"\\]|\\.)*)"[^}]*?cid:"IKI-(\d+)"', texto_previo):
+            clave_previa = (mm.group(1), norm_clave(mm.group(2)))
+            if clave_previa not in previos_cid:
+                previos_cid[clave_previa] = int(mm.group(3))
+        # SKU primero: los nombres repetidos NO deben intercambiar ids/cids.
+        for linea_previa in texto_previo.splitlines():
+            mid = re.match(r'\{id:"([a-z]+)(\d+)"', linea_previa)
+            msku = re.search(r'sku:"((?:[^"\\]|\\.)*)"', linea_previa)
+            mcid = re.search(r'cid:"IKI-(\d+)"', linea_previa)
+            if mid and msku:
+                clave_sku = (mid.group(1), msku.group(1))
+                previos_sku[clave_sku] = int(mid.group(2))
+                if mcid:
+                    previos_cid_sku[clave_sku] = int(mcid.group(1))
 
     def num_libre(prefijo):
         s = usados.setdefault(prefijo, set())
@@ -636,26 +673,39 @@ def escribir_catalogo_js(secciones):
     for prefijo, cat, prov, items in secciones:
         lineas.append("/* %s: %d productos */" % (cat, len(items)))
         claves = set()
+        claves_sku = set()
         claves_cid = set()
+        claves_cid_sku = set()
         for p in items:
             clave = (prefijo, norm_clave(p["nombre"]))
+            sku = str(p.get("sku") or "").strip()
+            clave_sku = (prefijo, sku) if sku else None
             if clave in ID_FIJOS:
                 num = ID_FIJOS[clave]
                 usados.setdefault(prefijo, set()).add(num)
-            elif clave in previos and clave not in claves and previos[clave] not in FIJOS_NUM:
+            elif clave_sku and clave_sku in previos_sku and clave_sku not in claves_sku and (prefijo, previos_sku[clave_sku]) not in FIJOS_NUM:
+                num = previos_sku[clave_sku]
+            elif not clave_sku and clave in previos and clave not in claves and (prefijo, previos[clave]) not in FIJOS_NUM:
                 num = previos[clave]
             else:
                 num = num_libre(prefijo)
             claves.add(clave)
+            if clave_sku:
+                claves_sku.add(clave_sku)
             if clave in CID_FIJOS:
                 cid_num = CID_FIJOS[clave]
                 usados_cid.add(cid_num)
-            elif clave in previos_cid and clave not in claves_cid and previos_cid[clave] not in FIJOS_CID_NUM:
+            elif clave_sku and clave_sku in previos_cid_sku and clave_sku not in claves_cid_sku and previos_cid_sku[clave_sku] not in FIJOS_CID_NUM:
+                cid_num = previos_cid_sku[clave_sku]
+                usados_cid.add(cid_num)
+            elif not clave_sku and clave in previos_cid and clave not in claves_cid and previos_cid[clave] not in FIJOS_CID_NUM:
                 cid_num = previos_cid[clave]
                 usados_cid.add(cid_num)
             else:
                 cid_num = cid_libre()
             claves_cid.add(clave)
+            if clave_sku:
+                claves_cid_sku.add(clave_sku)
             partes = ['{id:"%s%02d"' % (prefijo, num), "n:%s" % js_str(p["nombre"]), "p:%d" % p["precio"], 'cat:"%s"' % (p.get("cat") or cat), 'prov:"%s"' % prov, 'cid:"IKI-%04d"' % cid_num]
             imgs = p.get("imgs") or []
             if imgs:
@@ -750,8 +800,10 @@ if __name__ == "__main__":
     print("== Curando seleccion de la tienda ==")
     joyas = curar_joyas_gava(gava, gava_cols)
     moda = curar_moda_majestic(majestic)
-    juguetes = curar_taiwan(taiwan, ["jugueteria", "peluches", "burbujeros", "armatodo", "didactico", "juego-de-mesa", "cacharro", "piñateria", "animales", "colecciones", "slime", "deporte", "termos"], 500, 200000)
-    escolar = curar_taiwan(taiwan, ["escolar", "cubo-rubik"], 500, 200000)
+    cats_escolar = ["escolar", "cubo-rubik"]
+    cats_juguetes = [c for c in ETIQ_TW if c not in cats_escolar]
+    juguetes = curar_taiwan(taiwan, cats_juguetes, 1, None)
+    escolar = curar_taiwan(taiwan, cats_escolar, 1, None)
     bebes, combos = curar_solobabys(solobabys, sb_cols)
     urbana = curar_urbana_openmind(openmind)
     print("  joyas=%d moda=%d juguetes=%d escolar=%d bebe=%d regalos=%d urbana=%d" % (len(joyas), len(moda), len(juguetes), len(escolar), len(bebes), len(combos), len(urbana)))

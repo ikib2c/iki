@@ -32,7 +32,7 @@ const ocultasLista = (s) => String(s || "").split(",").map((x) => x.trim()).filt
   check(/og:title" content="IKI — Todo lo que te hace feliz, en un solo lugar"/i.test(home.t), "1.3", "og:title oficial");
   check(/rel="icon" href="favicon\.ico"/.test(home.t), "1.4", "favicon enlazado");
   check(/fonts\.googleapis\.com[^"]*Montserrat/.test(home.t) && /fonts\.googleapis\.com[^"]*Poppins/.test(home.t), "1.5", "tipografias oficiales cargadas");
-  check(/315\s*637\s*1501|573156371501/.test(home.t), "1.6", "WhatsApp de pedidos presente");
+  check(/350\s*437\s*9692|573504379692/.test(home.t), "1.6", "WhatsApp de pedidos presente");
   check(/rel="canonical" href="https:\/\/ikib2c\.github\.io\/iki\/"/.test(home.t), "1.7", "canonical de la tienda");
   check(/og:url" content="https:\/\/ikib2c\.github\.io\/iki\/"/.test(home.t), "1.8", "og:url oficial");
   check(!/\[URL DEL SITIO\]/.test(home.t) && /"@type":"OnlineStore"/.test(home.t) && /"url":"https:\/\/ikib2c\.github\.io\/iki\/"/.test(home.t), "1.9", "schema.org OnlineStore con URL real");

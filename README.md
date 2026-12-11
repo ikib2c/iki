@@ -16,7 +16,7 @@ del catálogo**.
 | Archivo / carpeta | Rol |
 |---|---|
 | `index.html` | Tienda completa (HTML + CSS + JS en un archivo). Todo el comportamiento vive aquí |
-| `catalogo.js` | Catálogo activo (2.089 productos). **Lo genera el cron**: no se edita a mano |
+| `catalogo.js` | Catálogo activo (2.440 productos; 1.764 de juguetería/escolar sincronizados y 1.715 visibles). **Lo genera el cron**: no se edita a mano |
 | `data/configuracion.js` | Configuración publicada desde el panel ("Publicar para TODOS"). La mantiene el panel vía API de GitHub: nadie la edita a mano |
 | `legal.html` | 8 políticas con anclas; absorbe la configuración publicada (razón social, NIT, contacto) |
 | `scripts/sync_catalogos.py` | Descarga los 5 proveedores, normaliza, cura, clasifica, escribe `catalogo.js` y los 5 Excel |
@@ -56,7 +56,7 @@ cliente nunca aparece un nombre de proveedor (una sola marca: IKI).
 
 - **Gava → joyas**: con imagen, precio $5k–$500k, dedup por nombre, máx. 4 fotos por producto.
 - **Majestic → 8 categorías** (ver 2.3 y 2.4): rango $18k–$110k, exige imagen, descarta ocultos y "(Copia)", tallas y estampados como variantes (máx. 8).
-- **Taiwan → juguetes y escolar**: 13 categorías + escolar/cubo-rubik, rango $500–$200k, dedup por nombre.
+- **Taiwan → juguetes y escolar**: replica el 100% del inventario elegible que Taiwan concilia con POSGold (activo, existencias, foto, costo y rentabilidad); `escolar`/`cubo-rubik` van a escolar y el resto a juguetes. Precio 2 > 0, dedup por SKU/id de origen, sin tope comercial ni dedup por nombre. La descarga Node se decodifica siempre como UTF-8 (también en Windows).
 - **Solobabys → bebe y regalos**: solo disponibles; no-combos a bebe, los 10 combos más caros a regalos.
 - **Open Mind → urbana**: disponibles con precio real e imagen.
 
@@ -107,9 +107,10 @@ en un producto por prenda:
 ### 2.6 IDs y Catálogos permanentes (IKI-XXXX)
 
 `catalogo.js` reutiliza el `id` (`m30`, `t409`…) y el `cid` (`IKI-0030`) de
-cada producto por clave **prefijo + nombre normalizado** (`norm_clave`),
-tolerante a las correcciones de nombre: los enlaces de pedidos viejos
-(`?art=IKI-XXXX`) y la curación del héroe/favoritos no se rompen.
+cada producto primero por **prefijo + SKU**; solo cuando no existe SKU usa
+**prefijo + nombre normalizado** (`norm_clave`). Así dos referencias pueden
+compartir nombre sin intercambiar enlaces, y la curación del héroe/favoritos
+y los enlaces de pedidos viejos (`?art=IKI-XXXX`) no se rompen.
 
 Protecciones activas:
 
@@ -154,24 +155,27 @@ entre intentos) por si el panel publica justo en paralelo.
 
 ## 3. Precios
 
-`precioFinal = base × multiplicador × (1 + margen) → techo a $1.000`
+`precioFinal = Precio 2 de POSGold × multiplicador × (1 + comisión)`
+
+Para juguetes y escolar, la comisión de IKI es **50%** y el resultado se
+redondea solamente al peso más cercano (`redondeo: 0`). Ejemplos: Precio 2
+$400 → IKI $600; Precio 2 $240.000 → IKI $360.000. Taiwan vende al Precio 2
+exacto con margen 0; IKI replica esa base y agrega su comisión, **sin
+recargo estacional** (`margenTemporada: 0`).
 
 Prioridad: **1)** precio exacto fijado en el panel → **2)** margen de
 temporada → **3)** margen de categoría → **4)** margen global.
 
-- **Redondeo COMERCIAL hacia arriba** (tope de $1.000 publicado): jamás
-  quedan colas tipo $2.400/$2.600 — el precio siempre sube al múltiplo
-  limpio ($54.400→$55.000, $161.600→$162.000). Los precios ya exactos en
-  miles no se mueven; el tope es configurable desde el panel (sin
-  redondeo / 50 / 100 / 500 / 1.000, todos con semántica de techo).
+- **Redondeo configurable**: actualmente 0 (peso más cercano). El panel
+  conserva las opciones 50 / 100 / 500 / 1.000 con semántica de techo si se
+  vuelve a activar un redondeo comercial.
 - **Orden del catálogo**: por defecto, de **menor a mayor precio** (la más
   barata primero, empates por orden original).
 - Márgenes por categoría: las 8 de Majestic al **60%**, joyas 70%,
   juguetes/escolar 50%, regalos 30%, bebé 25%, urbana 20%, global 25%.
-  Sobre el costo real de mayoreo esto equivale a 1,8–3,0× el costo,
-  dentro del estándar de moda al detal en Colombia (2–2,5×).
-- **Temporada navideña automática** del 15-nov al 6-ene: +10 puntos solo en
-  categorías de regalo (`juguetes, regalos, joyas, navidad`).
+  Las líneas distintas de `l3` están ocultas actualmente.
+- **Temporada**: la ventana queda alineada con Taiwan (1-oct al 31-dic),
+  pero su recargo es 0 y no modifica la comisión ordinaria del 50%.
 
 ---
 
@@ -208,19 +212,20 @@ arrastra todo lo suyo; el filtro activo vuelve a "Todo" si su categoría
 murió.
 
 **Estado actual (diciembre 2026)**: solo la línea `l3` (Juguetería Taiwan)
-está visible, con las categorías Juguetes y Escolar — `l1/l2/l4/l5` ocultas
-desde el panel. Para volver a mostrar todo: panel → Catálogos de inventario →
-marcar las líneas → "Publicar para TODOS".
+está habilitada y dentro de ella solo Juguetes está visible; Escolar está
+sincronizada pero oculta desde el panel. `l1/l2/l4/l5` también están ocultas.
+Para volver a mostrar todo: panel → Catálogos de inventario y Categorías →
+marcar las líneas/categorías → "Publicar para TODOS".
 
 ---
 
 ## 6. Héroe y favoritos
 
 - **Héroe de juguetería** (solo escritorio, 6 productos): una selección de
-  juguetes y artículos escolares, con texto "Un mundo de juguetes te espera /
-  Juguetes, artículos didácticos y escolares para todas las edades". Se cura
-  desde el panel (heroIds) y se publica. En pantallas pequeñas el héroe está
-  oculto y sus fotos son lazy (cero descargas regaladas).
+  juguetes, con texto "Un mundo de juguetes te espera / Juguetes y artículos
+  didácticos para todas las edades". Se cura desde el panel (heroIds) y se
+  publica. En pantallas pequeñas el héroe está oculto y sus fotos son lazy
+  (cero descargas regaladas).
 - **Vigencia de la curación (30-oct-2026)**: los syncs eliminan del catálogo
   lo retirado por el proveedor; si héroe/favoritos curan un producto caído,
   los checks 2.7/2.8 del smoke L4 lo marcan y abren el issue `qa-smoke`.
@@ -230,7 +235,7 @@ marcar las líneas → "Publicar para TODOS".
   sustituyéndolo por `m101` (Pijama Navidad Familiar) — 31/31 verificado.
 - **Header**: junto al logo va el eslogan ("Todo lo que te hace feliz, en un
   solo lugar") como tagline de escritorio; en móvil se oculta (el logo basta).
-- **Favoritos del carrusel**: 20 productos de juguetería y escolar.
+- **Favoritos del carrusel**: 20 productos de juguetería.
 - Los IDs son estables: la curación sobrevive a los syncs.
 
 ---

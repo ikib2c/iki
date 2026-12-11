@@ -2,7 +2,7 @@
 // (botón "Publicar para TODOS"). Se aplica a TODOS los visitantes de
 // https://ikib2c.github.io/iki/ — nadie necesita editar este archivo a mano.
 window.CONFIG_PUBLICADA = {
-  "version": 179336826857727230,
+  "version": 180000000001000000,
   "tienda": {
     "nombre": "IKI",
     "logo": "logo_120.png",
@@ -16,20 +16,20 @@ window.CONFIG_PUBLICADA = {
     "tiktok": "",
     "pixelMeta": "516381950837357",
     "ga4": "G-B331HZC1JK",
-    "heroIds": "m101,m86,m59,m80,m81,m82",
-    "favoritos": "m101,m86,m59,m80,m81,m84,m03,m06,m08,m11,m15,m16,m18,m21,m23,m29,m44,m47,m61,m66",
+    "heroIds": "t409,t468,t1699,t1162,t1156,t1717",
+    "favoritos": "t409,t408,t410,t412,t270,t468,t283,t203,t217,t309,t195,t579,t480,t503,t555,t643,t606,t490,t1717,t1644",
     "pagoContraEntrega": true,
     "vaciarCarrito": true,
     "categoriasOcultas": "joyas,urbana,moda,pijamas,conjuntos,pantalones,shorts,interior,enterizos,ninos,navidad,bebe,escolar,regalos",
     "productosOcultos": "",
     "seccionesOcultas": "",
     "carruselesOcultos": "",
-    "catalogosOcultos": "l1,l4,l5,l2"
+    "catalogosOcultos": "l1,l2,l4,l5"
   },
   "precios": {
     "margenGlobal": 0.25,
     "multiplicadorBase": 1,
-    "redondeo": 1000,
+    "redondeo": 0,
     "margenesPorCategoria": {
       "joyas": 0.7,
       "juguetes": 0.5,
@@ -49,9 +49,9 @@ window.CONFIG_PUBLICADA = {
     },
     "temporadaIds": [],
     "temporadaCats": "juguetes,regalos,joyas,navidad",
-    "temporadaInicio": "11-15",
-    "temporadaFin": "01-06",
-    "margenTemporada": 0.1,
+    "temporadaInicio": "10-01",
+    "temporadaFin": "12-31",
+    "margenTemporada": 0,
     "preciosV": 2,
     "preciosPersonalizados": {}
   }
